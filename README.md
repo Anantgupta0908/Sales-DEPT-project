@@ -163,19 +163,19 @@ The following visualizations represent different stages of the data analysis.
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/27abhishek27/Sales-Department-Project.git
+git clone https://github.com/Anantgupta0908/Sales-DEPT-project.git
 ```
 
 ### 2. Navigate to the Project Directory
 
 ```bash
-cd Sales-Department-Project
+cd Sales-DEPT-project
 ```
 
 ### 3. Install Required Libraries
 
 ```bash
-pip install pandas numpy matplotlib seaborn scikit-learn jupyter
+pip install pandas numpy matplotlib seaborn prophet jupyter
 ```
 
 ### 4. Run the Jupyter Notebook
