@@ -1,205 +1,158 @@
-# 📊 Sales Department Project – Data Analysis & Sales Prediction
+# 📊 Sales Analysis & Forecasting (Rossmann Store Sales)
 
-## 📌 Project Overview
+Exploratory analysis and time-series forecasting of daily sales for a chain of 1,115 retail stores, built with **Python, Pandas, Seaborn and Facebook Prophet**.
 
-The **Sales Department Project** focuses on analyzing historical sales data to identify sales trends, understand customer purchasing patterns and discover factors affecting sales performance.
+## 📌 Overview
 
-The project uses Python and various data analysis and machine learning libraries to perform data preprocessing, Exploratory Data Analysis (EDA), data visualization and sales prediction.
+| Fact | Value |
+|---|---|
+| Dataset | [Rossmann Store Sales (Kaggle)](https://www.kaggle.com/c/rossmann-store-sales) |
+| Records | 1,017,209 daily sales records |
+| Stores | 1,115 |
+| Period | 1 Jan 2013 – 31 Jul 2015 |
 
-The main objective is to extract meaningful insights from historical sales records that can help improve business decisions and sales strategies.
+The project cleans and merges the sales and store datasets, explores what drives sales, and forecasts future sales for individual stores.
 
-## 🎯 Project Objectives
+## 🎯 Objectives
 
-- Analyze historical sales data to identify trends and patterns.
-- Understand monthly and weekly sales performance.
-- Study the impact of holidays on sales.
-- Analyze the relationship between sales and external factors.
-- Perform data preprocessing and feature engineering.
-- Build a machine learning model for sales prediction.
-- Visualize important findings using graphs and charts.
+- Clean the data and merge the sales and store datasets.
+- Find sales trends by month, day of week and store type.
+- Measure the effect of promotions and holidays on sales.
+- Identify which variables are most strongly related to sales.
+- Forecast future sales for a chosen store.
 
 ## 📂 Project Structure
 
 ```text
-Sales-Department-Project/
+Sales-DEPT-project/
 │
-├── Sales Department Project Png/
-│   ├── groupby month customer.png
-│   ├── groupby month.png
+├── images/
+│   ├── groupby_month.png
+│   ├── groupby_month_customer.png
 │   ├── heatmap.png
-│   ├── sales_predictions.png
-│   ├── sales_train_all_df pivot_table.png
-│   ├── sales_train_df_hist.png
-│   └── store_info_df.hist.png
+│   ├── sales_predictions_png.png
+│   ├── sales_train_all_df_pivot_table_png.png
+│   ├── store_info_df_hist.png
+│   └── store_train_df_hist.png
 │
+├── sales_dept_proj.ipynb
 ├── store.csv
 ├── train.csv
-├── sales_dept_proj.ipynb
 └── README.md
 ```
 
-## 📊 Dataset Description
+## 📊 Dataset
 
-The project uses two primary datasets:
+**`train.csv`** – daily sales per store
 
-### 1. Store Dataset (`store.csv`)
+| Column | Description |
+|---|---|
+| `Store` | Store ID |
+| `DayOfWeek` | Day of the week (1 = Monday … 7 = Sunday) |
+| `Date` | Date of the record |
+| `Sales` | Turnover for the day (target variable) |
+| `Customers` | Number of customers that day |
+| `Open` | Whether the store was open (1) or closed (0) |
+| `Promo` | Whether a promotion was running that day |
+| `StateHoliday` | State holiday (a = public, b = Easter, c = Christmas, 0 = none) |
+| `SchoolHoliday` | Whether the store was affected by school closures |
 
-Contains information about different stores.
+**`store.csv`** – store information
 
-Important features include:
+| Column | Description |
+|---|---|
+| `Store` | Store ID |
+| `StoreType` | Store model (a, b, c, d) |
+| `Assortment` | Assortment level |
+| `CompetitionDistance` | Distance to the nearest competitor |
+| `CompetitionOpenSinceMonth/Year` | When the nearest competitor opened |
+| `Promo2` | Whether the store takes part in a continuing promotion |
+| `Promo2SinceWeek/Year` | When the store joined Promo2 |
+| `PromoInterval` | Months in which Promo2 restarts |
 
-- **Store:** Unique identification number of each store.
-- **Type:** Category or type of store.
-- **Size:** Physical size of the store.
+## ⚙️ Methodology
 
-### 2. Sales Dataset (`train.csv`)
+**1. Data preprocessing**
+- Checked structure, data types and missing values in both datasets.
+- Removed 172,817 records (about 17%) from days when stores were closed, leaving 844,392 records.
+- Imputed missing values in the store attributes (competition and Promo2 fields).
+- Converted `Date` to a datetime type and extracted year, month and day.
+- Merged the sales and store datasets on the `Store` ID.
 
-Contains historical sales transaction records with the following features:
+**2. Exploratory data analysis**
+- Histograms of every numeric column.
+- Average sales and customers per month.
+- Daily sales by store type using a pivot table.
+- Correlation heatmap between sales, customers, promotions and store attributes.
 
-- **Store:** Identification number of the store.
-- **Date:** Date of the sales record.
-- **Weekly_Sales:** Total sales recorded during a particular week.
-- **Holiday_Flag:** Indicates whether the week includes a holiday.
-- **Temperature:** Average temperature during the week.
-- **Fuel_Price:** Fuel price during the week.
-- **CPI:** Consumer Price Index.
-- **Unemployment:** Unemployment rate during the week.
+**3. Forecasting with Prophet**
 
-## ⚙️ Project Methodology
+[Prophet](https://facebook.github.io/prophet/) models a time series as trend + seasonality + holiday effects.
 
-### 1. Data Preprocessing
+- `sales_predictions()` trains a Prophet model for one store and forecasts a chosen number of days ahead.
+- A second version also passes school and state holiday dates to Prophet.
+- The example forecast is for **Store 6, 90 days ahead**. Trend, weekly and yearly components are plotted with `plot_components()`.
 
-- Identified and handled missing values.
-- Checked the structure and data types of the datasets.
-- Converted date columns into appropriate date formats.
-- Performed feature engineering by extracting month and year from the date column.
-- Merged the store and sales datasets using the Store ID.
+## 🔍 Key Findings
 
-### 2. Exploratory Data Analysis (EDA)
+- **Customers drive sales:** sales and customer count have a correlation of **0.82**, the strongest in the data.
+- **Promotions help:** on open days, average daily sales were about 5,929 without a promotion and 8,228 with one (roughly **+39%**). `Promo` has a correlation of 0.37 with sales.
+- **December peak:** average daily sales rise to about 8,600 in December, against roughly 6,500–7,100 in the other months, and customers follow the same pattern.
+- **Store type matters:** store type `b` has clearly higher daily sales than types `a`, `c` and `d`.
+- **Closed days must be removed:** about 17% of records are closed-store days with zero sales, which distorts the sales distribution.
 
-Performed EDA to understand the structure, distribution and relationships within the sales data.
+## 📈 Visualizations
 
-The analysis includes:
+### Average sales per month
+![Average sales per month](./images/groupby_month.png)
 
-- **Monthly Sales Analysis:** Examined monthly sales patterns to identify changes and trends.
-- **Sales Distribution:** Analyzed the distribution of weekly sales using histograms.
-- **Holiday Impact Analysis:** Studied the effect of holidays on weekly sales.
-- **Correlation Analysis:** Examined relationships between weekly sales and factors such as temperature, fuel price, CPI and unemployment.
-- **Store Analysis:** Explored differences in sales patterns across stores.
-- **Grouped Analysis:** Used grouping and aggregation techniques to summarize sales data.
+### Average customers per month
+![Average customers per month](./images/groupby_month_customer.png)
 
-### 3. Data Visualization
+### Correlation heatmap
+![Correlation heatmap](./images/heatmap.png)
 
-Used Matplotlib and Seaborn to create different visualizations for better understanding of the dataset.
+### Daily sales by store type
+![Daily sales by store type](./images/sales_train_all_df_pivot_table_png.png)
 
-Visualizations include:
+### Sales forecast (Store 6, Prophet)
+![Sales forecast](./images/sales_predictions_png.png)
 
-- Monthly sales trends.
-- Customer-related monthly grouping.
-- Correlation heatmap.
-- Histograms of sales and store information.
-- Pivot table visualizations.
-- Actual vs predicted sales visualization.
+### Distribution of the sales data
+![Sales data distribution](./images/store_train_df_hist.png)
 
-### 4. Predictive Modeling
+### Distribution of the store data
+![Store data distribution](./images/store_info_df_hist.png)
 
-Developed a machine learning approach to predict sales using historical sales information.
-
-The predictive modeling process includes:
-
-- Preparing the dataset for model training.
-- Selecting relevant features.
-- Training a regression model.
-- Predicting sales values.
-- Comparing actual and predicted sales.
-- Evaluating model performance using regression metrics.
-
-**Evaluation Metrics:**
-- Mean Absolute Error (MAE)
-- Root Mean Squared Error (RMSE)
-
-## 📈 Project Visualizations
-
-The following visualizations represent different stages of the data analysis.
-
-### 1. Monthly Sales Analysis
-
-![Monthly Sales Analysis](./Sales_dept_proj_.png/groupby%20month%20customer.png)
-
-### 2. Monthly Customer Grouping
-
-![Monthly Sales Analysis](./Sales_dept_proj_.png/groupby%20month.png)
-
-### 3. Correlation Heatmap
-
-![Correlation Heatmap](./Sales_dept_proj_.png/heatmap.png)
-
-### 4. Sales Prediction
-![Sales Predictions](./Sales_dept_proj_.png/sales_predictions.png.png)
-
-### 5. Sales Data Distribution
-
-![Store Train Data Distribution](./Sales_dept_proj_.png/store_train_df.hist.png)
-
-### 6. Store Information Distribution
-
-![Store Information Data Distribution](./Sales_dept_proj_.png/store_info_df.hist.png)
-
-## 🛠️ Technologies and Tools Used
+## 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
 | Python | Programming language |
-| Pandas | Data manipulation and analysis |
-| NumPy | Numerical computations |
-| Matplotlib | Data visualization |
-| Seaborn | Statistical visualization |
-| Scikit-learn | Machine learning and model evaluation |
-| Jupyter Notebook | Development and analysis environment |
-| Git & GitHub | Version control and project management |
+| Pandas, NumPy | Data manipulation and numerical computing |
+| Matplotlib, Seaborn | Visualization |
+| Prophet | Time-series forecasting |
+| Jupyter Notebook | Analysis environment |
+| Git & GitHub | Version control |
 
 ## 🚀 Installation and Setup
 
-### 1. Clone the Repository
-
 ```bash
-git clone https://github.com/27abhishek27/Sales-Department-Project.git
-```
-
-### 2. Navigate to the Project Directory
-
-```bash
-cd Sales-Department-Project
-```
-
-### 3. Install Required Libraries
-
-```bash
-pip install pandas numpy matplotlib seaborn scikit-learn jupyter
-```
-
-### 4. Run the Jupyter Notebook
-
-```bash
+git clone https://github.com/Anantgupta0908/Sales-DEPT-project.git
+cd Sales-DEPT-project
+pip install pandas numpy matplotlib seaborn prophet jupyter
 jupyter notebook
 ```
 
-Open `sales_dept_proj.ipynb` to explore the complete analysis and implementation.
+Open `sales_dept_proj.ipynb` and run the cells from top to bottom.
 
 ## 🔮 Future Improvements
 
-- Implement advanced time-series forecasting models such as ARIMA and Prophet.
-- Experiment with Random Forest and other regression algorithms.
-- Improve prediction accuracy through hyperparameter tuning.
-- Include additional external datasets for better analysis.
-- Develop an interactive sales dashboard using Power BI or Tableau.
-
-## 📝 Conclusion
-
-This project demonstrates the application of Python-based data analysis and machine learning techniques to understand historical sales data.
-
-Through data preprocessing, exploratory data analysis, visualization and predictive modeling, the project aims to identify meaningful sales patterns and generate useful insights that can support better business decision-making.
+- Evaluate the forecasts on a hold-out period using MAE and RMSE.
+- Compare Prophet with other models such as ARIMA, Random Forest or XGBoost.
+- Add promotions and competition data as extra regressors in Prophet.
+- Forecast for all stores and build an interactive dashboard (Power BI or Tableau).
 
 ---
 
-**Developed using Python | Data Analysis | Machine Learning**
+**Author:** Anant Gupta · [GitHub](https://github.com/Anantgupta0908)
